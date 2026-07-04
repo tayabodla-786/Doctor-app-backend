@@ -1,3 +1,5 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
@@ -19,6 +21,7 @@ import docCallRoutes from './routes/docCallRoutes.js';
 import patCallRoutes from './routes/patCallRoutes.js';
 import patientProfileRoutes from './routes/patProfileRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { initSocket } from './socket.js';
 
 const app = express();
@@ -30,7 +33,12 @@ app.use(cors());
 app.use('/uploads', express.static('uploads'));
 
 app.get('/', (req, res) => {
-  res.send({ message: 'API running. Try /test or /api/v1/auth/me' });
+  res.send({
+    message: 'Social Doctor API running',
+    adminPanel: 'http://localhost:3000/login',
+    test: '/test',
+    auth: '/api/v1/auth/me',
+  });
 });
 
 app.get('/test', (req, res) => {
@@ -38,6 +46,7 @@ app.get('/test', (req, res) => {
 });
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/doctor', docRoutes);
 app.use('/api/v1/patient', patientRoutes);
 app.use('/api/v1/doctor/profile', doctorProfileRoutes);

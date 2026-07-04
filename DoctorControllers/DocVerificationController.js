@@ -1,6 +1,5 @@
-import mongoose from "mongoose";
-import { ObjectId, GridFSBucket } from "mongodb";
 import DocVerification from "../models/DocVerification.js";
+import { streamStoredFile } from "../utils/gridfs.js";
 
 export const submitDoctorVerification = async (req, res) => {
   try {
@@ -119,20 +118,7 @@ export const getVerificationFile = async (req, res) => {
       });
     }
 
-    const fileId = req.params.fileId;
-    const bucket = new GridFSBucket(mongoose.connection.db, { bucketName: 'uploads' });
-
-    if (!ObjectId.isValid(fileId)) {
-      return res.status(400).json({ success: false, message: "Invalid file ID" });
-    }
-
-    const downloadStream = bucket.openDownloadStream(new ObjectId(fileId));
-
-    downloadStream.on('error', () => {
-      res.status(404).json({ success: false, message: 'File not found' });
-    });
-
-    downloadStream.pipe(res);
+    streamStoredFile(req.params.fileId, res);
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, message: error.message });

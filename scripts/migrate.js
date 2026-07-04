@@ -1,3 +1,5 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import mongoose from "mongoose";
 import { readdir } from "fs/promises";
 import path from "path";
@@ -96,4 +98,4 @@ if (command === "up") {
 } else {
   console.error("Usage: node scripts/migrate.js [up|down]");
   process.exit(1);
-}
+};

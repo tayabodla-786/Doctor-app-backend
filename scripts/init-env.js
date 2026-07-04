@@ -1,3 +1,5 @@
+import { createRequire } from 'module';
+const require = createRequire(import.meta.url);
 import { access, copyFile } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
