@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import DocProfile from "../models/DocProfile.js";
+import DocVerification from "../models/DocVerification.js";
 import Appointment from "../models/Appointment.js";
 import {
   normalizeSpecialty,
@@ -91,6 +92,9 @@ export const getDoctorsBySpecialty = async (req, res) => {
 
       if (!user) continue;
 
+      const approved = await isDoctorApprovedForPatients(user._id);
+      if (!approved) continue;
+
       const doctorId = user._id.toString();
       if (seenDoctorIds.has(doctorId)) continue;
 
@@ -107,6 +111,9 @@ export const getDoctorsBySpecialty = async (req, res) => {
     for (const user of users) {
       const doctorId = user._id.toString();
       if (seenDoctorIds.has(doctorId)) continue;
+
+      const approved = await isDoctorApprovedForPatients(user._id);
+      if (!approved) continue;
 
       const profile = await DocProfile.findOne({ user: user._id });
       seenDoctorIds.add(doctorId);
@@ -136,6 +143,14 @@ export const getAllSpecialties = async (_req, res) => {
   });
 };
 
+const isDoctorApprovedForPatients = async (userId) => {
+  const verification = await DocVerification.findOne({
+    user: userId,
+    status: "Approved",
+  }).select("_id");
+  return Boolean(verification);
+};
+
 const collectVerifiedDoctors = async () => {
   const doctors = [];
   const seenDoctorIds = new Set();
@@ -149,6 +164,9 @@ const collectVerifiedDoctors = async () => {
     }).select("name email specialty profileImage");
 
     if (!user) continue;
+
+    const approved = await isDoctorApprovedForPatients(user._id);
+    if (!approved) continue;
 
     const doctorId = user._id.toString();
     if (seenDoctorIds.has(doctorId)) continue;
@@ -165,6 +183,9 @@ const collectVerifiedDoctors = async () => {
   for (const user of users) {
     const doctorId = user._id.toString();
     if (seenDoctorIds.has(doctorId)) continue;
+
+    const approved = await isDoctorApprovedForPatients(user._id);
+    if (!approved) continue;
 
     const profile = await DocProfile.findOne({ user: user._id });
     seenDoctorIds.add(doctorId);
@@ -198,6 +219,11 @@ export const getDoctorById = async (req, res) => {
     }).select("name email specialty profileImage");
 
     if (!user) {
+      return res.status(404).json({ success: false, message: "Doctor not found" });
+    }
+
+    const approved = await isDoctorApprovedForPatients(user._id);
+    if (!approved) {
       return res.status(404).json({ success: false, message: "Doctor not found" });
     }
 

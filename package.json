@@ -26,7 +26,9 @@
     "env:init": "node scripts/init-env.js",
     "dev": "node scripts/init-env.js && nodemon server.js",
     "migrate": "node scripts/init-env.js && node scripts/migrate.js up",
-    "migrate:down": "node scripts/init-env.js && node scripts/migrate.js down"
+    "migrate:down": "node scripts/init-env.js && node scripts/migrate.js down",
+    "seed:admin": "node scripts/init-env.js && node scripts/seedAdmin.js",
+    "seed:test-doctor": "node scripts/init-env.js && node scripts/seedTestDoctor.js"
   },
   "keywords": [],
   "author": "",

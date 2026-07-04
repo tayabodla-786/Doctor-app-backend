@@ -13,7 +13,7 @@ import {
   getDoctorFinishedAppointments,
   getPatientFinishedAppointments
 } from "../PatientControllers/appointmentController.js";
-import { protectPatient, protectDoctor } from "../middleware/authMiddleware.js";
+import { protectPatient, protectDoctor, requireDoctorApproved } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
@@ -27,25 +27,25 @@ router.get("/my-appointments", protectPatient, getPatientAppointments);
 router.get("/my-upcoming", protectPatient, getPatientUpcomingAppointments);
 
 // Get all appointments of logged-in doctor
-router.get("/doctor-appointments", protectDoctor, getDoctorAppointments);
+router.get("/doctor-appointments", protectDoctor, requireDoctorApproved, getDoctorAppointments);
 
 // Get pending appointment requests for doctor
-router.get("/doctor-requests", protectDoctor, getDoctorRequests);
+router.get("/doctor-requests", protectDoctor, requireDoctorApproved, getDoctorRequests);
 
 // Get upcoming appointments for doctor (confirmed only)
-router.get("/doctor-upcoming", protectDoctor, getDoctorUpcomingAppointments);
+router.get("/doctor-upcoming", protectDoctor, requireDoctorApproved, getDoctorUpcomingAppointments);
 
 // Get finished appointments for doctor
-router.get("/doctor-finished", protectDoctor, getDoctorFinishedAppointments);
+router.get("/doctor-finished", protectDoctor, requireDoctorApproved, getDoctorFinishedAppointments);
 
 // Doctor marks appointment completed
-router.put("/:appointmentId/complete", protectDoctor, completeAppointment);
+router.put("/:appointmentId/complete", protectDoctor, requireDoctorApproved, completeAppointment);
 
 // Doctor accepts appointment request
-router.put("/:appointmentId/accept", protectDoctor, acceptAppointmentRequest);
+router.put("/:appointmentId/accept", protectDoctor, requireDoctorApproved, acceptAppointmentRequest);
 
 // Doctor rejects appointment request
-router.put("/:appointmentId/reject", protectDoctor, rejectAppointmentRequest);
+router.put("/:appointmentId/reject", protectDoctor, requireDoctorApproved, rejectAppointmentRequest);
 
 // Get finished appointments for patient
 router.get("/my-finished", protectPatient, getPatientFinishedAppointments);
