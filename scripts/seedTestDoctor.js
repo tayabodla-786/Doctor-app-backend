@@ -1,5 +1,3 @@
-import { createRequire } from 'module';
-const require = createRequire(import.meta.url);
 import "dotenv/config";
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
